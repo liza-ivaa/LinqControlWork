@@ -42,4 +42,38 @@ public static class ClinicQueries
 
         return youngPatientsVisits;
     }
+
+// Запит 3: Для кожного лікаря сума, середня, мінімальна та максимальна вартість прийомів
+    public static List<string> FetchDoctorCostStatistics(MedCenterSession session, string? specialtyFilter = null)
+    {
+        var doctorsQuery = session.Doctors.AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(specialtyFilter))
+        {
+            doctorsQuery = doctorsQuery.Where(doc => doc.MedicalSpecialty == specialtyFilter);
+        }
+
+        var statsList = doctorsQuery
+            .Select(doc => new
+            {
+                doc.DoctorName,
+                PaidCosts = session.Appointments
+                    .Where(visit => visit.DoctorId == doc.DoctorId && visit.ServiceCost != null)
+                    .Select(visit => visit.ServiceCost!.Value)
+                    .ToList()
+            })
+            .ToList()
+            .Select(item =>
+            {
+                if (item.PaidCosts.Count == 0)
+                {
+                    return $"{item.DoctorName}: сума = 0 грн, середня = -, мін = -, макс = -";
+                }
+
+                return $"{item.DoctorName}: сума = {item.PaidCosts.Sum():F2} грн, середня = {item.PaidCosts.Average():F2} грн, мін = {item.PaidCosts.Min():F2} грн, макс = {item.PaidCosts.Max():F2} грн";
+            })
+            .ToList();
+
+        return statsList;
+    }
 }

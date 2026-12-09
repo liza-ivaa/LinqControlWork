@@ -18,3 +18,10 @@ foreach (var pair in patientsDict)
 {
     Console.WriteLine($"{pair.Key}: {pair.Value} візитів");
 }
+
+Console.WriteLine("\n=== Запит 3 (статистика вартості по лікарях) ===");
+var doctorCosts = ClinicQueries.FetchDoctorCostStatistics(clinicStorage);
+foreach (var line in doctorCosts)
+{
+    Console.WriteLine(line);
+}
