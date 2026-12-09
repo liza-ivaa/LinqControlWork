@@ -38,3 +38,10 @@ foreach (var line in visitRanges)
 {
     Console.WriteLine(line);
 }
+
+Console.WriteLine("\n=== Запит 6 (прибутковість по місяцях) ===");
+var monthlyRevenue = ClinicQueries.FetchMonthlyAppointmentRevenue(clinicStorage);
+foreach (var line in monthlyRevenue)
+{
+    Console.WriteLine(line);
+}

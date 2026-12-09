@@ -142,4 +142,30 @@ public static class ClinicQueries
 
         return patientVisitsRange;
     }
+
+    // Запит 6: Для кожного місяця кількість прийомів і сумарна вартість (від найприбутковішого до найменш прибуткового)
+    public static List<string> FetchMonthlyAppointmentRevenue(MedCenterSession session)
+    {
+        var monthlyStats = session.Appointments
+            .GroupBy(visit => new
+            {
+                visit.VisitTimestamp.Year,
+                visit.VisitTimestamp.Month
+            })
+            .Select(group => new
+            {
+                group.Key.Year,
+                group.Key.Month,
+                AppointmentsCount = group.Count(),
+                TotalRevenue = group.Sum(visit => visit.ServiceCost ?? 0m)
+            })
+            .OrderByDescending(entry => entry.TotalRevenue)
+            .ThenBy(entry => entry.Year)
+            .ThenBy(entry => entry.Month)
+            .ToList()
+            .Select(entry => $"{entry.Month:D2}.{entry.Year}: {entry.AppointmentsCount} прийомів, сума = {entry.TotalRevenue:F2} грн")
+            .ToList();
+
+        return monthlyStats;
+    }
 }
