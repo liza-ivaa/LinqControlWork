@@ -194,4 +194,30 @@ public static class ClinicQueries
 
         return matchingPatients;
     }
+
+// Запит 8: Перелік візитів, дорожчих за P, та їх сума, зведені в один текстовий рядок через «;»
+    public static string FetchExpensiveVisitsSummaryString(MedCenterSession session, decimal minPrice)
+    {
+        var expensiveVisits = session.Appointments
+            .Where(visit => visit.ServiceCost != null && visit.ServiceCost > minPrice)
+            .OrderByDescending(visit => visit.ServiceCost)
+            .ThenBy(visit => visit.VisitTimestamp)
+            .Select(visit => new
+            {
+                Description = $"Візит #{visit.AppointmentId} ({visit.VisitTimestamp:dd.MM.yyyy}: {visit.Patient!.PatientName} -> {visit.Doctor!.DoctorName}, {visit.ServiceCost:F2} грн)",
+                Cost = visit.ServiceCost!.Value
+            })
+            .ToList();
+
+        if (expensiveVisits.Count == 0)
+        {
+            return $"Візитів дорожчих за {minPrice:F2} грн не знайдено; Загальна сума: 0.00 грн";
+        }
+
+        decimal totalSum = expensiveVisits.Sum(item => item.Cost);
+        var parts = expensiveVisits.Select(item => item.Description).ToList();
+        parts.Add($"Загальна сума: {totalSum:F2} грн");
+
+        return string.Join("; ", parts);
+    }
 }

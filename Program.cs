@@ -57,3 +57,7 @@ foreach (var line in targetPatients)
 {
     Console.WriteLine(line);
 }
+
+Console.WriteLine("\n=== Запит 8 (візити дорожчі за 500 грн одним рядком) ===");
+string expensiveSummary = ClinicQueries.FetchExpensiveVisitsSummaryString(clinicStorage, 500m);
+Console.WriteLine(expensiveSummary);
