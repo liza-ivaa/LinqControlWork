@@ -31,3 +31,10 @@ foreach (var person in allPeople)
 {
     Console.WriteLine(person);
 }
+
+Console.WriteLine("\n=== Запит 5 (перший і останній візит кожного пацієнта) ===");
+var visitRanges = ClinicQueries.FetchPatientFirstAndLastVisitDates(clinicStorage);
+foreach (var line in visitRanges)
+{
+    Console.WriteLine(line);
+}

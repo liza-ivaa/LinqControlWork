@@ -113,5 +113,33 @@ public static class ClinicQueries
         return mergedSortedNames;
     }
 
+// Запит 5: Для кожного пацієнта вивести дати його першого і останнього візитів
+    public static List<string> FetchPatientFirstAndLastVisitDates(MedCenterSession session)
+    {
+        var patientVisitsRange = session.Patients
+            .Select(patient => new
+            {
+                patient.PatientId,
+                patient.PatientName,
+                VisitDates = session.Appointments
+                    .Where(visit => visit.PatientId == patient.PatientId)
+                    .Select(visit => visit.VisitTimestamp)
+                    .ToList()
+            })
+            .ToList()
+            .Select(item =>
+            {
+                if (item.VisitDates.Count == 0)
+                {
+                    return $"{item.PatientName} (ID:{item.PatientId}): візитів ще не було";
+                }
 
+                var firstDate = item.VisitDates.Min();
+                var lastDate = item.VisitDates.Max();
+                return $"{item.PatientName} (ID:{item.PatientId}): перший — {firstDate:dd.MM.yyyy HH:mm}, останній — {lastDate:dd.MM.yyyy HH:mm}";
+            })
+            .ToList();
+
+        return patientVisitsRange;
+    }
 }
