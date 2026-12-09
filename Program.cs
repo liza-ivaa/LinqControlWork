@@ -45,3 +45,15 @@ foreach (var line in monthlyRevenue)
 {
     Console.WriteLine(line);
 }
+
+Console.WriteLine("\n=== Запит 7 (були у терапевта і хірурга, але не в офтальмолога) ===");
+var targetPatients = ClinicQueries.FetchPatientsWithSpecificSpecialistHistory(
+    clinicStorage,
+    "терапевт",
+    "хірург",
+    "офтальмолог");
+
+foreach (var line in targetPatients)
+{
+    Console.WriteLine(line);
+}

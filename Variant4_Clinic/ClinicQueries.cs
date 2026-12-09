@@ -168,4 +168,30 @@ public static class ClinicQueries
 
         return monthlyStats;
     }
+
+    // Запит 7: Пацієнти, які були і у терапевта, і у хірурга, але не були в офтальмолога
+    public static List<string> FetchPatientsWithSpecificSpecialistHistory(
+        MedCenterSession session,
+        string firstRequiredSpecialty,
+        string secondRequiredSpecialty,
+        string excludedSpecialty)
+    {
+        var matchingPatients = session.Patients
+            .Where(patient =>
+                session.Appointments.Any(visit =>
+                    visit.PatientId == patient.PatientId &&
+                    visit.Doctor!.MedicalSpecialty == firstRequiredSpecialty)
+                &&
+                session.Appointments.Any(visit =>
+                    visit.PatientId == patient.PatientId &&
+                    visit.Doctor!.MedicalSpecialty == secondRequiredSpecialty)
+                &&
+                !session.Appointments.Any(visit =>
+                    visit.PatientId == patient.PatientId &&
+                    visit.Doctor!.MedicalSpecialty == excludedSpecialty))
+            .Select(patient => $"{patient.PatientName} (ID:{patient.PatientId}, {patient.BirthYear} р.н.)")
+            .ToList();
+
+        return matchingPatients;
+    }
 }
