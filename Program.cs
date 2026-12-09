@@ -11,3 +11,10 @@ foreach (var line in therapists)
 {
     Console.WriteLine(line);
 }
+
+Console.WriteLine("\n=== Запит 2 (пацієнти після 1996) ===");
+var patientsDict = ClinicQueries.FetchPatientsBornAfterYearAsDict(clinicStorage, 1996);
+foreach (var pair in patientsDict)
+{
+    Console.WriteLine($"{pair.Key}: {pair.Value} візитів");
+}

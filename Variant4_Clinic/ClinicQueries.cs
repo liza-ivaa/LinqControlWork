@@ -27,4 +27,19 @@ public static class ClinicQueries
 
         return orderedDoctors;
     }
+
+// Запит 2: Пацієнти, народжені після 1996, з кількістю їхніх візитів (у форматі словника)
+    public static Dictionary<string, int> FetchPatientsBornAfterYearAsDict(MedCenterSession session, short minBirthYear)
+    {
+        var youngPatientsVisits = session.Patients
+            .Where(patient => patient.BirthYear > minBirthYear)
+            .Select(patient => new
+            {
+                Key = $"{patient.PatientName} (ID:{patient.PatientId})",
+                VisitsCount = session.Appointments.Count(visit => visit.PatientId == patient.PatientId)
+            })
+            .ToDictionary(item => item.Key, item => item.VisitsCount);
+
+        return youngPatientsVisits;
+    }
 }
