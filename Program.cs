@@ -25,3 +25,9 @@ foreach (var line in doctorCosts)
 {
     Console.WriteLine(line);
 }
+Console.WriteLine("\n=== Запит 4 (усі лікарі та пацієнти за алфавітом) ===");
+var allPeople = ClinicQueries.FetchAllPeopleSortedAlphabetically(clinicStorage);
+foreach (var person in allPeople)
+{
+    Console.WriteLine(person);
+}

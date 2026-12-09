@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using Microsoft.EntityFrameworkCore;
 
@@ -76,4 +77,41 @@ public static class ClinicQueries
 
         return statsList;
     }
+
+    // Запит 4: Один алфавітний список імен усіх лікарів і пацієнтів (Прізвище -> Ім'я -> По-батькові)
+    public static List<string> FetchAllPeopleSortedAlphabetically(MedCenterSession session)
+    {
+        var doctorNames = session.Doctors
+            .Select(doc => doc.DoctorName)
+            .ToList();
+
+        var patientNames = session.Patients
+            .Select(patient => patient.PatientName)
+            .ToList();
+
+        var ukComparer = StringComparer.Create(new CultureInfo("uk-UA"), ignoreCase: true);
+
+        var mergedSortedNames = doctorNames
+            .Concat(patientNames)
+            .Select(fullName =>
+            {
+                var parts = fullName.Split(new[] { ' ', '.' }, StringSplitOptions.RemoveEmptyEntries);
+                return new
+                {
+                    OriginalName = fullName,
+                    LastName = parts.Length > 0 ? parts[0] : "",
+                    FirstName = parts.Length > 1 ? parts[1] : "",
+                    MiddleName = parts.Length > 2 ? parts[2] : ""
+                };
+            })
+            .OrderBy(person => person.LastName, ukComparer)
+            .ThenBy(person => person.FirstName, ukComparer)
+            .ThenBy(person => person.MiddleName, ukComparer)
+            .Select(person => person.OriginalName)
+            .ToList();
+
+        return mergedSortedNames;
+    }
+
+
 }
